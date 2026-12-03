@@ -1138,15 +1138,15 @@
         <div class="card-body">
           <div class="field">
             <label for="loanAmount">Loan Amount (Rs.)</label>
-            <input type="number" id="loanAmount" value="10000" min="1" step="1" />
+            <input type="number" id="loanAmount" value="300000" min="1" step="1" />
           </div>
           <div class="field">
             <label for="interestRate">Rate of Interest (% / Year)</label>
-            <input type="number" id="interestRate" value="48" min="0" step="0.01" />
+            <input type="number" id="interestRate" value="36" min="0" step="0.01" />
           </div>
           <div class="field">
             <label for="tenureValue">Tenure</label>
-            <input type="number" id="tenureValue" value="100" min="1" step="1" />
+            <input type="number" id="tenureValue" value="300" min="1" step="1" />
           </div>
           <div class="field">
             <label for="tenureUnit">Tenure Unit</label>
@@ -1169,7 +1169,7 @@
               <span>No. of Installments</span>
               <button type="button" class="label-action" id="btnSyncInstallments">Sync</button>
             </label>
-            <input type="number" id="numInstallments" value="100" min="1" step="1" />
+            <input type="number" id="numInstallments" value="300" min="1" step="1" />
           </div>
           <div class="field full">
             <label for="firstInstallmentDate">First Installment Date</label>
@@ -1252,31 +1252,31 @@
 
           <div class="field full">
             <label for="interestCalcMode">
-              <span>Total Interest Charge Mode (ii)</span>
+              <span>Interest Calculation Mode</span>
               <button type="button" class="label-action" id="btnRecalcKfs">Auto-Calc All</button>
             </label>
             <select id="interestCalcMode">
-              <option value="schedule" selected>Reducing Balance Schedule Total (Actual)</option>
-              <option value="flat">Annualized Flat (Amount &times; Rate% &times; Days / 365)</option>
+              <option value="flat" selected>Flat Interest Calculation (Amount &times; Rate% &times; Days / 365)</option>
+              <option value="schedule">Reducing Balance Schedule</option>
               <option value="manual">Manual Entry</option>
             </select>
           </div>
 
           <div class="field">
             <label for="totalInterestCharge">Total Interest (ii) (Rs.)</label>
-            <input type="number" id="totalInterestCharge" value="679" min="0" step="0.01" />
+            <input type="number" id="totalInterestCharge" value="88767.12" min="0" step="0.01" />
           </div>
           <div class="field">
             <label for="netDisbursedAmount">Net Disbursed (vii) (Rs.)</label>
-            <input type="number" id="netDisbursedAmount" value="9410" step="0.01" />
+            <input type="number" id="netDisbursedAmount" value="282300" step="0.01" />
           </div>
           <div class="field">
             <label for="totalPayableAmount">Total Paid (viii) (Rs.)</label>
-            <input type="number" id="totalPayableAmount" value="10679" step="0.01" />
+            <input type="number" id="totalPayableAmount" value="388767.12" step="0.01" />
           </div>
           <div class="field">
             <label for="kfsInstallmentAmount">KFS Installment (xiii) (Rs.)</label>
-            <input type="number" id="kfsInstallmentAmount" value="106.79" step="0.01" />
+            <input type="number" id="kfsInstallmentAmount" value="1295.89" step="0.01" />
           </div>
           <div class="field">
             <label for="aprValue">
@@ -1392,12 +1392,12 @@
       sanctionDate: '-',
       nbfcName: 'WAQT Finance Private Limited',
       productName: 'Merchant Cash Advance',
-      loanAmount: 10000,
-      interestRate: 48,
-      tenureValue: 100,
+      loanAmount: 300000,
+      interestRate: 36,
+      tenureValue: 300,
       tenureUnit: 'DAYS',
       repaymentFreq: 'Daily',
-      numInstallments: 100,
+      numInstallments: 300,
       firstInstallmentDate: '2026-08-10',
       bankAccountHolder: '',
       bankName: '',
@@ -1405,16 +1405,16 @@
       bankIfsc: '',
       bankBranch: '',
       pfPercent: 5,
-      processingFee: 500,
+      processingFee: 15000,
       gstPercent: FIXED_GST_PERCENT,
-      gstAmount: 90,
+      gstAmount: 2700,
       otherUpfront: '-',
       otherCharges: '-',
-      interestCalcMode: 'schedule',
-      totalInterestCharge: 679,
-      netDisbursedAmount: 9410,
-      totalPayableAmount: 10679,
-      kfsInstallmentAmount: 106.79,
+      interestCalcMode: 'flat',
+      totalInterestCharge: 88767.12,
+      netDisbursedAmount: 282300,
+      totalPayableAmount: 388767.12,
+      kfsInstallmentAmount: 1295.89,
       aprValue: '-',
       coolingOff: '3 Days',
       bounceCharge: 'Rs. 450',
@@ -1510,6 +1510,57 @@
       const P = Math.max(0, Number(params.loanAmount) || 0);
       const annualRate = Math.max(0, Number(params.interestRate) || 0);
       const n = Math.max(1, Math.min(2000, parseInt(params.numInstallments, 10) || 1));
+
+      if (params.interestCalcMode !== 'schedule') {
+        const totalDays = getTotalDays(params.tenureValue, params.tenureUnit);
+        const totalInterestFlat =
+          params.interestCalcMode === 'manual' && Number.isFinite(Number(params.totalInterestCharge))
+            ? round2(Math.max(0, Number(params.totalInterestCharge)))
+            : round2(P * (annualRate / 100) * (totalDays / 365));
+        const totalPayableFlat = round2(P + totalInterestFlat);
+        const exactEmi = P > 0 ? totalPayableFlat / n : 0;
+        const emi2 = round2(exactEmi);
+
+        const rows = [];
+        let bal = P;
+        let scheduleInterestSum = 0;
+        const basePrin = round2(P / n);
+
+        for (let i = 1; i <= n; i++) {
+          const dateStr = addPeriod(params.firstInstallmentDate, i - 1, params.repaymentFreq);
+          let prin = 0;
+          let intr = 0;
+          let rowInst = 0;
+          if (i === n) {
+            prin = round2(bal);
+            intr = round2(Math.max(0, totalInterestFlat - scheduleInterestSum));
+            rowInst = round2(prin + intr);
+            bal = 0;
+          } else {
+            prin = Math.min(round2(bal), basePrin);
+            intr = Math.max(0, round2(emi2 - prin));
+            rowInst = round2(prin + intr);
+            bal = round2(Math.max(0, bal - prin));
+          }
+          scheduleInterestSum = round2(scheduleInterestSum + intr);
+          rows.push({
+            date: dateStr,
+            installment: trimNum(rowInst),
+            principal: trimNum(prin),
+            interest: trimNum(intr),
+            outstanding: trimNum(bal)
+          });
+        }
+
+        return {
+          exactEmi,
+          emi2,
+          emiDisplay: emi2,
+          scheduleInterestSum: totalInterestFlat,
+          rows
+        };
+      }
+
       const periodsPerYear = getPeriodsPerYear(params.repaymentFreq);
       const r = (annualRate / 100) / periodsPerYear;
 
@@ -1524,7 +1575,6 @@
       }
 
       const emi2 = round2(exactEmi);
-      const emiDisplay = Math.round(exactEmi);
 
       const rows = [];
       let bal = P;
@@ -1673,7 +1723,7 @@
       const data = readFormData();
       const schedule = computeSchedule(data);
 
-      if (['loanAmount', 'interestRate', 'tenureValue', 'tenureUnit', 'repaymentFreq', 'numInstallments'].includes(sourceId)) {
+      if (['loanAmount', 'interestRate', 'tenureValue', 'tenureUnit', 'repaymentFreq', 'numInstallments', 'interestCalcMode'].includes(sourceId)) {
         if ($('interestCalcMode').value !== 'manual') {
           manualKfsOverrides.totalInterestCharge = false;
         }
@@ -1711,7 +1761,9 @@
       }
 
       if (!manualKfsOverrides.kfsInstallmentAmount) {
-        $('kfsInstallmentAmount').value = trimNum(schedule.emi2);
+        const updatedData = readFormData();
+        const updatedSchedule = mode === 'manual' ? computeSchedule(updatedData) : schedule;
+        $('kfsInstallmentAmount').value = trimNum(updatedSchedule.emi2);
       }
     }
 
@@ -1857,7 +1909,7 @@
               </tr>
               <tr>
                 <td>Rate of Interest</td>
-                <td>${esc(trimNum(d.interestRate))}% PER YEAR</td>
+                <td>${esc(trimNum(d.interestRate))}% PER YEAR${d.interestCalcMode !== 'schedule' ? ' (FLAT)' : ''}</td>
               </tr>
               <tr>
                 <td>First Installment Date</td>
@@ -1871,7 +1923,9 @@
           <div class="clause-block">
             <div class="clause-title">Interest Calculation and Payment:</div>
             <ul class="clause-list">
-              <li>1. Interest will be charged from the date of disbursal until the payment date. The calculation is based on the daily outstanding principal amount.</li>
+              <li>1. ${d.interestCalcMode === 'schedule'
+                ? 'Interest will be charged from the date of disbursal until the payment date. The calculation is based on the daily outstanding principal amount.'
+                : 'Interest is calculated on a flat-rate annualized basis (Principal &times; Rate% &times; Tenure Days / 365) from the date of disbursal until the final repayment date.'}</li>
               <li>2. You are required to repay the loan amount along with the accrued interest on or before the due date.</li>
               <li>3. The repayment amount can be made via E-mandate you signed and via payment link (if required), the payment should be credited to our account on your agreed repay date.</li>
             </ul>
@@ -2315,7 +2369,7 @@
           ['Amount', `Rs. ${trimNum(d.loanAmount)}`],
           ['Tenure', `${d.tenureValue} (${d.tenureUnit})`],
           ['Product', d.productName],
-          ['Rate of Interest', `${trimNum(d.interestRate)}% PER YEAR`],
+          ['Rate of Interest', `${trimNum(d.interestRate)}% PER YEAR${d.interestCalcMode !== 'schedule' ? ' (FLAT)' : ''}`],
           ['First Installment Date', firstInstallmentFormatted]
         ]
       });
@@ -2358,7 +2412,9 @@
         {
           title: 'Interest Calculation and Payment:',
           items: [
-            '1. Interest will be charged from the date of disbursal until the payment date. The calculation is based on the daily outstanding principal amount.',
+            d.interestCalcMode === 'schedule'
+              ? '1. Interest will be charged from the date of disbursal until the payment date. The calculation is based on the daily outstanding principal amount.'
+              : '1. Interest is calculated on a flat-rate annualized basis (Principal x Rate% x Tenure Days / 365) from the date of disbursal until the final repayment date.',
             '2. You are required to repay the loan amount along with the accrued interest on or before the due date.',
             '3. The repayment amount can be made via E-mandate you signed and via payment link (if required), the payment should be credited to our account on your agreed repay date.'
           ]
@@ -2759,7 +2815,7 @@
         kfsInstallmentAmount: false
       };
       if ($('interestCalcMode').value === 'manual') {
-        $('interestCalcMode').value = 'schedule';
+        $('interestCalcMode').value = 'flat';
       }
       syncDerivedFields('loanAmount');
       renderPreview();
@@ -2799,7 +2855,8 @@
         if ($(id)) $(id).value = '';
       });
       $('sanctionDate').value = '-';
-      $('loanAmount').value = 10000;
+      $('loanAmount').value = 300000;
+      $('interestCalcMode').value = 'flat';
       manualKfsOverrides = {
         totalInterestCharge: false,
         netDisbursedAmount: false,
