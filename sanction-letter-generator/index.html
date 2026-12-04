@@ -1302,6 +1302,10 @@
             <input type="text" id="legalCharge" value="-" />
           </div>
           <div class="field">
+            <label for="foreclosureCharge">Foreclosure Charge (xxi)</label>
+            <input type="text" id="foreclosureCharge" value="4% + GST" />
+          </div>
+          <div class="field">
             <label for="otherDisclosures">Other Disclosures (xiv)</label>
             <input type="text" id="otherDisclosures" value="NA" />
           </div>
@@ -1420,6 +1424,7 @@
       bounceCharge: 'Rs. 450',
       penalCharge: '0.5 % Per Day',
       legalCharge: '-',
+      foreclosureCharge: '4% + GST',
       otherDisclosures: 'NA',
       brandTitle: 'WAQT FINANCE PRIVATE LIMITED',
       companyName: 'WAQT Finance Private Limited',
@@ -1506,10 +1511,60 @@
       return tenureVal;
     }
 
+    function solveEquivalentPeriodicRate(principal, emi, n) {
+      if (principal <= 0 || emi <= 0 || n <= 1 || emi * n <= principal) return 0;
+      let low = 0;
+      let high = 5;
+      for (let iter = 0; iter < 100; iter++) {
+        const mid = (low + high) / 2;
+        const pv = mid === 0 ? emi * n : emi * ((1 - Math.pow(1 + mid, -n)) / mid);
+        if (pv > principal) low = mid;
+        else high = mid;
+      }
+      return (low + high) / 2;
+    }
+
+    function buildAmortizationRows(params, P, r, emi2, n, targetInterestTotal) {
+      const rows = [];
+      let bal = P;
+      let scheduleInterestSum = 0;
+
+      for (let i = 1; i <= n; i++) {
+        const dateStr = addPeriod(params.firstInstallmentDate, i - 1, params.repaymentFreq);
+        let prin = 0;
+        let intr = 0;
+        if (i === n) {
+          prin = round2(bal);
+          intr = targetInterestTotal !== null
+            ? round2(Math.max(0, targetInterestTotal - scheduleInterestSum))
+            : round2(Math.max(0, emi2 - prin));
+          bal = 0;
+        } else {
+          intr = round2(bal * r);
+          prin = round2(emi2 - intr);
+          if (prin > bal) prin = round2(bal);
+          if (prin < 0) prin = 0;
+          bal = round2(Math.max(0, bal - prin));
+        }
+        const rowInst = round2(prin + intr);
+        scheduleInterestSum = round2(scheduleInterestSum + intr);
+        rows.push({
+          date: dateStr,
+          installment: trimNum(rowInst),
+          principal: trimNum(prin),
+          interest: trimNum(intr),
+          outstanding: trimNum(bal)
+        });
+      }
+
+      return { rows, scheduleInterestSum };
+    }
+
     function computeSchedule(params) {
       const P = Math.max(0, Number(params.loanAmount) || 0);
       const annualRate = Math.max(0, Number(params.interestRate) || 0);
       const n = Math.max(1, Math.min(2000, parseInt(params.numInstallments, 10) || 1));
+      const periodsPerYear = getPeriodsPerYear(params.repaymentFreq);
 
       if (params.interestCalcMode !== 'schedule') {
         const totalDays = getTotalDays(params.tenureValue, params.tenureUnit);
@@ -1520,50 +1575,21 @@
         const totalPayableFlat = round2(P + totalInterestFlat);
         const exactEmi = P > 0 ? totalPayableFlat / n : 0;
         const emi2 = round2(exactEmi);
-
-        const rows = [];
-        let bal = P;
-        let scheduleInterestSum = 0;
-        const basePrin = round2(P / n);
-
-        for (let i = 1; i <= n; i++) {
-          const dateStr = addPeriod(params.firstInstallmentDate, i - 1, params.repaymentFreq);
-          let prin = 0;
-          let intr = 0;
-          let rowInst = 0;
-          if (i === n) {
-            prin = round2(bal);
-            intr = round2(Math.max(0, totalInterestFlat - scheduleInterestSum));
-            rowInst = round2(prin + intr);
-            bal = 0;
-          } else {
-            prin = Math.min(round2(bal), basePrin);
-            intr = Math.max(0, round2(emi2 - prin));
-            rowInst = round2(prin + intr);
-            bal = round2(Math.max(0, bal - prin));
-          }
-          scheduleInterestSum = round2(scheduleInterestSum + intr);
-          rows.push({
-            date: dateStr,
-            installment: trimNum(rowInst),
-            principal: trimNum(prin),
-            interest: trimNum(intr),
-            outstanding: trimNum(bal)
-          });
-        }
+        const rEq = solveEquivalentPeriodicRate(P, exactEmi, n);
+        const equivalentReducingRate = round2(rEq * periodsPerYear * 100);
+        const built = buildAmortizationRows(params, P, rEq, emi2, n, totalInterestFlat);
 
         return {
           exactEmi,
           emi2,
           emiDisplay: emi2,
           scheduleInterestSum: totalInterestFlat,
-          rows
+          equivalentReducingRate,
+          rows: built.rows
         };
       }
 
-      const periodsPerYear = getPeriodsPerYear(params.repaymentFreq);
       const r = (annualRate / 100) / periodsPerYear;
-
       let exactEmi = 0;
       if (P > 0) {
         if (r === 0) {
@@ -1575,41 +1601,15 @@
       }
 
       const emi2 = round2(exactEmi);
-
-      const rows = [];
-      let bal = P;
-      let scheduleInterestSum = 0;
-
-      for (let i = 1; i <= n; i++) {
-        const dateStr = addPeriod(params.firstInstallmentDate, i - 1, params.repaymentFreq);
-        let prin = 0;
-        let intr = 0;
-        if (i === n) {
-          prin = round2(bal);
-          intr = round2(Math.max(0, emi2 - prin));
-          bal = 0;
-        } else {
-          intr = round2(bal * r);
-          prin = round2(emi2 - intr);
-          if (prin > bal) prin = round2(bal);
-          bal = round2(Math.max(0, bal - prin));
-        }
-        scheduleInterestSum = round2(scheduleInterestSum + intr);
-        rows.push({
-          date: dateStr,
-          installment: trimNum(emi2),
-          principal: trimNum(prin),
-          interest: trimNum(intr),
-          outstanding: trimNum(bal)
-        });
-      }
+      const built = buildAmortizationRows(params, P, r, emi2, n, null);
 
       return {
         exactEmi,
         emi2,
         emiDisplay: emi2,
-        scheduleInterestSum,
-        rows
+        scheduleInterestSum: built.scheduleInterestSum,
+        equivalentReducingRate: round2(annualRate),
+        rows: built.rows
       };
     }
 
@@ -1633,6 +1633,23 @@
       }
       const rPeriodic = (low + high) / 2;
       return round2(rPeriodic * periodsPerYear * 100);
+    }
+
+    /** Returns the Interest Calculation clause explaining flat total + equivalent reducing schedule. */
+    function getInterestClauseText(d, sched) {
+      if (d.interestCalcMode === 'schedule') {
+        return '1. Interest will be charged from the date of disbursal until the payment date. The calculation is based on the daily outstanding principal amount.';
+      }
+      return `1. Total interest is calculated on a flat-rate annualized basis (Principal x Rate% x Tenure Days / 365) from the date of disbursal until the final repayment date, while the repayment schedule amortizes the principal on an equivalent reducing-balance ROI (${trimNum(sched.equivalentReducingRate)}% p.a. nominal).`;
+    }
+
+    /** Returns the Page 1 prepayment/foreclosure clause matching the configured foreclosure charge. */
+    function getPrepaymentClauseText(foreclosureCharge) {
+      const val = String(foreclosureCharge || '').trim();
+      if (!val || val === '-' || val === '0' || /^n\/?a$/i.test(val) || /^nil$/i.test(val)) {
+        return '1. You have the flexibility to prepay the loan amount before the due date without incurring any prepayment charges.';
+      }
+      return `1. You may prepay or foreclose the loan before the due date subject to foreclosure charges of ${val} (except during any applicable cooling-off/look-up period).`;
     }
 
     function readFormData() {
@@ -1679,6 +1696,7 @@
         bounceCharge: $('bounceCharge').value.trim() || '-',
         penalCharge: $('penalCharge').value.trim() || '-',
         legalCharge: $('legalCharge').value.trim() || '-',
+        foreclosureCharge: $('foreclosureCharge').value.trim() || '-',
         otherDisclosures: $('otherDisclosures').value.trim() || '-',
         brandTitle: $('brandTitle').value.trim() || 'WAQT FINANCE PRIVATE LIMITED',
         companyName: $('companyName').value.trim(),
@@ -1807,7 +1825,7 @@
       $('sumEmi').textContent = `Rs. ${Number(sched.emi2).toLocaleString('en-IN')}`;
       $('sumNet').textContent = `Rs. ${Number(d.netDisbursedAmount).toLocaleString('en-IN')}`;
       $('sumPayable').textContent = `Rs. ${Number(d.totalPayableAmount).toLocaleString('en-IN')}`;
-      $('previewMeta').textContent = `${sched.rows.length} installments (${d.repaymentFreq}) • A4 Format`;
+      $('previewMeta').textContent = `${sched.rows.length} installments (${d.repaymentFreq})${d.interestCalcMode !== 'schedule' ? ` • Eq. Reducing ${sched.equivalentReducingRate}% p.a.` : ''} • A4 Format`;
 
       const scheduleRowsHtml = sched.rows.map((row) => `
         <tr>
@@ -1915,6 +1933,10 @@
                 <td>First Installment Date</td>
                 <td>${esc(firstInstallmentFormatted)}</td>
               </tr>
+              <tr>
+                <td>Foreclosure Charge</td>
+                <td>${esc(d.foreclosureCharge)}</td>
+              </tr>
             </tbody>
           </table>
 
@@ -1923,18 +1945,16 @@
           <div class="clause-block">
             <div class="clause-title">Interest Calculation and Payment:</div>
             <ul class="clause-list">
-              <li>1. ${d.interestCalcMode === 'schedule'
-                ? 'Interest will be charged from the date of disbursal until the payment date. The calculation is based on the daily outstanding principal amount.'
-                : 'Interest is calculated on a flat-rate annualized basis (Principal &times; Rate% &times; Tenure Days / 365) from the date of disbursal until the final repayment date.'}</li>
+              <li>${esc(getInterestClauseText(d, sched))}</li>
               <li>2. You are required to repay the loan amount along with the accrued interest on or before the due date.</li>
               <li>3. The repayment amount can be made via E-mandate you signed and via payment link (if required), the payment should be credited to our account on your agreed repay date.</li>
             </ul>
           </div>
 
           <div class="clause-block">
-            <div class="clause-title">Prepayment Option:</div>
+            <div class="clause-title">Prepayment / Foreclosure Option:</div>
             <ul class="clause-list">
-              <li>1. You have the flexibility to prepay the loan amount before the due date without incurring any prepayment charges.</li>
+              <li>${esc(getPrepaymentClauseText(d.foreclosureCharge))}</li>
             </ul>
           </div>
 
@@ -2147,6 +2167,11 @@
                 <td>(xx)</td>
                 <td>Legal Charge</td>
                 <td>${esc(d.legalCharge)}</td>
+              </tr>
+              <tr>
+                <td>(xxi)</td>
+                <td>Foreclosure Charge</td>
+                <td>${esc(d.foreclosureCharge)}</td>
               </tr>
             </tbody>
           </table>
@@ -2370,7 +2395,8 @@
           ['Tenure', `${d.tenureValue} (${d.tenureUnit})`],
           ['Product', d.productName],
           ['Rate of Interest', `${trimNum(d.interestRate)}% PER YEAR${d.interestCalcMode !== 'schedule' ? ' (FLAT)' : ''}`],
-          ['First Installment Date', firstInstallmentFormatted]
+          ['First Installment Date', firstInstallmentFormatted],
+          ['Foreclosure Charge', d.foreclosureCharge]
         ]
       });
 
@@ -2412,17 +2438,15 @@
         {
           title: 'Interest Calculation and Payment:',
           items: [
-            d.interestCalcMode === 'schedule'
-              ? '1. Interest will be charged from the date of disbursal until the payment date. The calculation is based on the daily outstanding principal amount.'
-              : '1. Interest is calculated on a flat-rate annualized basis (Principal x Rate% x Tenure Days / 365) from the date of disbursal until the final repayment date.',
+            getInterestClauseText(d, sched),
             '2. You are required to repay the loan amount along with the accrued interest on or before the due date.',
             '3. The repayment amount can be made via E-mandate you signed and via payment link (if required), the payment should be credited to our account on your agreed repay date.'
           ]
         },
         {
-          title: 'Prepayment Option:',
+          title: 'Prepayment / Foreclosure Option:',
           items: [
-            '1. You have the flexibility to prepay the loan amount before the due date without incurring any prepayment charges.'
+            getPrepaymentClauseText(d.foreclosureCharge)
           ]
         },
         {
@@ -2659,7 +2683,8 @@
           ['(xvii)', 'Name, designation, address and phone number of nodal grievance redressal officer designated specifically to deal with FinTech/ digital lending related complaints/ issues', d.grievanceOfficer],
           ['(xviii)', 'Bounce Charge', d.bounceCharge],
           ['(xix)', 'Penal Charge', d.penalCharge],
-          ['(xx)', 'Legal Charge', d.legalCharge]
+          ['(xx)', 'Legal Charge', d.legalCharge],
+          ['(xxi)', 'Foreclosure Charge', d.foreclosureCharge]
         ]
       });
 

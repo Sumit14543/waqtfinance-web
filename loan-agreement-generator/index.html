@@ -424,7 +424,7 @@
       position: relative;
       overflow: hidden;
       background: #ffffff;
-      padding: 14mm 16mm;
+      padding: 14mm 16mm 22mm 16mm;
       box-shadow: var(--shadow);
       border: 1px solid #d1d5db;
       margin-bottom: 18px;
@@ -640,45 +640,92 @@
       line-height: 1.48;
     }
 
-    .sig-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 14px;
-      margin-top: 20px;
-      padding-top: 12px;
-      border-top: 1px solid #cbd5e1;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-
-    .sig-slot {
-      border: 1px solid #cbd5e1;
-      border-radius: 4px;
-      padding: 8px 10px;
-      background: #fafafa;
-      font-size: 8.4pt;
-      min-height: 62px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .sig-slot .sig-line {
-      border-top: 1px dashed #64748b;
-      margin-top: 22px;
-      padding-top: 3px;
-      font-weight: 700;
-      color: #0c1a30;
-    }
-
     .doc-page-footer {
-      margin-top: 14px;
+      margin-top: 18px;
       padding-top: 6px;
       border-top: 1px solid #e2e8f0;
       display: flex;
       justify-content: space-between;
       font-size: 7.8pt;
       color: #64748b;
+    }
+
+    .upload-dropzone {
+      grid-column: 1 / -1;
+      border: 1.5px dashed #93c5fd;
+      background: #eff6ff;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-size: 12.5px;
+      color: #1e3a8a;
+    }
+    .upload-dropzone:hover { background: #dbeafe; border-color: #2563eb; }
+    .upload-dropzone i { font-size: 18px; margin-bottom: 4px; display: block; color: #18529c; }
+
+    .uploaded-list {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .uploaded-item {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .uploaded-item img {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .photo-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 82mm;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+    }
+
+    .photo-caption {
+      font-size: 8.8pt;
+      font-weight: 700;
+      color: #0c1a30;
+      text-align: center;
     }
 
     .page-break { page-break-after: always; break-after: page; }
@@ -719,7 +766,7 @@
     }
 
     @media print {
-      @page { size: A4 portrait; margin: 12mm 14mm; }
+      @page { size: A4 portrait; margin: 12mm 14mm 22mm 14mm; }
       body { background: #ffffff !important; }
       .topbar, .mobile-tabs, .form-panel, .preview-toolbar, .toast { display: none !important; }
       .workspace { display: block !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
@@ -827,7 +874,7 @@
               <span>Loan Application / Account No.</span>
               <button type="button" class="label-action" id="btnGenAppNo">Generate</button>
             </label>
-            <input type="text" id="loanAppNo" value="767931732629" placeholder="Enter Loan Application Number" />
+            <input type="text" id="loanAppNo" value="" placeholder="Enter Loan Application Number (optional)" />
           </div>
           <div class="field full">
             <label for="applicantName">Borrower / Applicant Name</label>
@@ -836,6 +883,10 @@
           <div class="field full">
             <label for="applicantAddress">Borrower Address</label>
             <input type="text" id="applicantAddress" value="Naya nagar Ward no-13 Supaul Bihar - 852131" placeholder="Enter full residential address" />
+          </div>
+          <div class="field full">
+            <label for="registeredMobile">Registered Mobile Number</label>
+            <input type="text" id="registeredMobile" value="" placeholder="e.g. +91 98XXXXXXXX (optional)" maxlength="15" />
           </div>
           <div class="field">
             <label for="applicantPan">Borrower PAN Number</label>
@@ -874,8 +925,8 @@
             <input type="text" id="businessName" value="" placeholder="Enter Business / Shop Name (optional)" />
           </div>
           <div class="field full">
-            <label for="businessAddress">Business Address</label>
-            <input type="text" id="businessAddress" value="" placeholder="Enter Business Address (optional)" />
+            <label for="businessAddress">Business / Office Address</label>
+            <input type="text" id="businessAddress" value="" placeholder="Enter Business / Office Address (optional)" />
           </div>
           <div class="field">
             <label for="productName">Product / Type of Loan</label>
@@ -1079,7 +1130,7 @@
           </div>
           <div class="field">
             <label for="foreclosureCharge">Foreclosure Charge</label>
-            <input type="text" id="foreclosureCharge" value="6%" />
+            <input type="text" id="foreclosureCharge" value="4% + GST" />
           </div>
           <div class="field">
             <label for="switchingCharge">Switching Charges</label>
@@ -1087,7 +1138,7 @@
           </div>
           <div class="field">
             <label for="otherContingentCharge">Other Contingent Charges</label>
-            <input type="text" id="otherContingentCharge" value="Rs. 450 Bounce Charge" />
+            <input type="text" id="otherContingentCharge" value="Rs. 125 Bounce Charge" />
           </div>
           <div class="field">
             <label for="transferSecuritisation">Transfer / Securitisation</label>
@@ -1186,10 +1237,33 @@
             <span>Include Subtle Center Watermark</span>
             <input type="checkbox" id="showWatermarkToggle" checked />
           </div>
-          <div class="toggle-row">
-            <span>Include Execution Signature Blocks</span>
-            <input type="checkbox" id="showSignBlocksToggle" checked />
+        </div>
+      </div>
+
+      <!-- 6. Upload Shop / Premises Images -->
+      <div class="form-card">
+        <div class="card-header" onclick="toggleCard(this)">
+          <div class="card-header-title">
+            <span class="step-badge">6</span>
+            <span>Shop / Premises Images (Last Page)</span>
           </div>
+          <i class="fa-solid fa-chevron-down card-chevron"></i>
+        </div>
+        <div class="card-body">
+          <div class="field full">
+            <label for="imagesSectionTitle">
+              <span>Last Page Heading</span>
+              <button type="button" class="label-action" id="btnClearImages">Clear Photos</button>
+            </label>
+            <input type="text" id="imagesSectionTitle" value="SHOP / BUSINESS PREMISES PHOTOGRAPHS" />
+          </div>
+          <label class="upload-dropzone" for="shopImagesInput">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <strong>Click to Upload Shop / Business Images</strong>
+            <div style="font-size:11px; color:#475569; margin-top:2px;">Multiple JPG / PNG photos supported &mdash; shown on the last page</div>
+          </label>
+          <input type="file" id="shopImagesInput" accept="image/*" multiple style="display:none;" />
+          <div class="uploaded-list" id="uploadedImagesList"></div>
         </div>
       </div>
     </aside>
@@ -1223,9 +1297,10 @@
       languageMode: 'bilingual',
       agreementDate: '-',
       executionPlace: 'Jaipur, Rajasthan',
-      loanAppNo: '767931732629',
+      loanAppNo: '',
       applicantName: 'Anikesh Kumar',
       applicantAddress: 'Naya nagar Ward no-13 Supaul Bihar - 852131',
+      registeredMobile: '',
       applicantPan: '',
       applicantAadhaar: '',
       coApplicantName: '',
@@ -1269,9 +1344,9 @@
       coolingOff: '3 Days',
       penalDelayedCharge: '0.5% Per Day',
       otherPenalCharge: '3% on overdue amount (principal o/s + interest o/s)',
-      foreclosureCharge: '6%',
+      foreclosureCharge: '4% + GST',
       switchingCharge: 'NA',
-      otherContingentCharge: 'Rs. 450 Bounce Charge',
+      otherContingentCharge: 'Rs. 125 Bounce Charge',
       transferSecuritisation: 'No',
       brandTitle: 'WAQT FINANCE PRIVATE LIMITED',
       companyName: 'WAQT Finance Private Limited',
@@ -1290,10 +1365,12 @@
       vernacularEmployeeName: '',
       vernacularLanguage: '',
       vernacularEmployeeAddress: '',
+      imagesSectionTitle: 'SHOP / BUSINESS PREMISES PHOTOGRAPHS',
       showLogoToggle: true,
-      showWatermarkToggle: true,
-      showSignBlocksToggle: true
+      showWatermarkToggle: true
     };
+
+    let uploadedImages = [];
 
     let manualKfsOverrides = {
       totalInterestCharge: false,
@@ -1412,10 +1489,61 @@
       return tenureVal;
     }
 
+    function solveEquivalentPeriodicRate(principal, emi, n) {
+      if (principal <= 0 || emi <= 0 || n <= 1 || emi * n <= principal) return 0;
+      let low = 0;
+      let high = 5;
+      for (let iter = 0; iter < 100; iter++) {
+        const mid = (low + high) / 2;
+        const pv = mid === 0 ? emi * n : emi * ((1 - Math.pow(1 + mid, -n)) / mid);
+        if (pv > principal) low = mid;
+        else high = mid;
+      }
+      return (low + high) / 2;
+    }
+
+    function buildAmortizationRows(params, P, r, emi2, n, targetInterestTotal) {
+      const rows = [];
+      let bal = P;
+      let scheduleInterestSum = 0;
+
+      for (let i = 1; i <= n; i++) {
+        const dateStr = addPeriod(params.firstInstallmentDate, i - 1, params.repaymentFreq);
+        let prin = 0;
+        let intr = 0;
+        if (i === n) {
+          prin = round2(bal);
+          intr = targetInterestTotal !== null
+            ? round2(Math.max(0, targetInterestTotal - scheduleInterestSum))
+            : round2(Math.max(0, emi2 - prin));
+          bal = 0;
+        } else {
+          intr = round2(bal * r);
+          prin = round2(emi2 - intr);
+          if (prin > bal) prin = round2(bal);
+          if (prin < 0) prin = 0;
+          bal = round2(Math.max(0, bal - prin));
+        }
+        const rowInst = round2(prin + intr);
+        scheduleInterestSum = round2(scheduleInterestSum + intr);
+        rows.push({
+          no: i,
+          date: dateStr,
+          outstanding: trimNum(bal),
+          principal: trimNum(prin),
+          interest: trimNum(intr),
+          installment: trimNum(rowInst)
+        });
+      }
+
+      return { rows, scheduleInterestSum };
+    }
+
     function computeSchedule(params) {
       const P = Math.max(0, Number(params.loanAmount) || 0);
       const annualRate = Math.max(0, Number(params.interestRate) || 0);
       const n = Math.max(1, Math.min(2000, parseInt(params.numInstallments, 10) || 1));
+      const periodsPerYear = getPeriodsPerYear(params.repaymentFreq);
 
       if (params.interestCalcMode !== 'schedule') {
         const totalDays = getTotalDays(params.tenureValue, params.tenureUnit);
@@ -1426,43 +1554,19 @@
         const totalPayableFlat = round2(P + totalInterestFlat);
         const exactEmi = P > 0 ? totalPayableFlat / n : 0;
         const emi2 = round2(exactEmi);
+        const rEq = solveEquivalentPeriodicRate(P, exactEmi, n);
+        const equivalentReducingRate = round2(rEq * periodsPerYear * 100);
+        const built = buildAmortizationRows(params, P, rEq, emi2, n, totalInterestFlat);
 
-        const rows = [];
-        let bal = P;
-        let scheduleInterestSum = 0;
-        const basePrin = round2(P / n);
-
-        for (let i = 1; i <= n; i++) {
-          const dateStr = addPeriod(params.firstInstallmentDate, i - 1, params.repaymentFreq);
-          let prin = 0;
-          let intr = 0;
-          let rowInst = 0;
-          if (i === n) {
-            prin = round2(bal);
-            intr = round2(Math.max(0, totalInterestFlat - scheduleInterestSum));
-            rowInst = round2(prin + intr);
-            bal = 0;
-          } else {
-            prin = Math.min(round2(bal), basePrin);
-            intr = Math.max(0, round2(emi2 - prin));
-            rowInst = round2(prin + intr);
-            bal = round2(Math.max(0, bal - prin));
-          }
-          scheduleInterestSum = round2(scheduleInterestSum + intr);
-          rows.push({
-            no: i,
-            date: dateStr,
-            outstanding: trimNum(bal),
-            principal: trimNum(prin),
-            interest: trimNum(intr),
-            installment: trimNum(rowInst)
-          });
-        }
-
-        return { exactEmi, emi2, scheduleInterestSum: totalInterestFlat, rows };
+        return {
+          exactEmi,
+          emi2,
+          scheduleInterestSum: totalInterestFlat,
+          equivalentReducingRate,
+          rows: built.rows
+        };
       }
 
-      const periodsPerYear = getPeriodsPerYear(params.repaymentFreq);
       const r = (annualRate / 100) / periodsPerYear;
       let exactEmi = 0;
       if (P > 0) {
@@ -1474,36 +1578,15 @@
         }
       }
       const emi2 = round2(exactEmi);
-      const rows = [];
-      let bal = P;
-      let scheduleInterestSum = 0;
+      const built = buildAmortizationRows(params, P, r, emi2, n, null);
 
-      for (let i = 1; i <= n; i++) {
-        const dateStr = addPeriod(params.firstInstallmentDate, i - 1, params.repaymentFreq);
-        let prin = 0;
-        let intr = 0;
-        if (i === n) {
-          prin = round2(bal);
-          intr = round2(Math.max(0, emi2 - prin));
-          bal = 0;
-        } else {
-          intr = round2(bal * r);
-          prin = round2(emi2 - intr);
-          if (prin > bal) prin = round2(bal);
-          bal = round2(Math.max(0, bal - prin));
-        }
-        scheduleInterestSum = round2(scheduleInterestSum + intr);
-        rows.push({
-          no: i,
-          date: dateStr,
-          outstanding: trimNum(bal),
-          principal: trimNum(prin),
-          interest: trimNum(intr),
-          installment: trimNum(emi2)
-        });
-      }
-
-      return { exactEmi, emi2, scheduleInterestSum, rows };
+      return {
+        exactEmi,
+        emi2,
+        scheduleInterestSum: built.scheduleInterestSum,
+        equivalentReducingRate: round2(annualRate),
+        rows: built.rows
+      };
     }
 
     function calculateIrrApr(netDisbursed, emi, n, periodsPerYear) {
@@ -1532,6 +1615,7 @@
         loanAppNo: $('loanAppNo').value.trim(),
         applicantName: $('applicantName').value.trim(),
         applicantAddress: $('applicantAddress').value.trim() || '-',
+        registeredMobile: $('registeredMobile').value.trim(),
         applicantPan: $('applicantPan').value.trim().toUpperCase(),
         applicantAadhaar: $('applicantAadhaar').value.trim(),
         coApplicantName: $('coApplicantName').value.trim(),
@@ -1596,9 +1680,9 @@
         vernacularEmployeeName: $('vernacularEmployeeName').value.trim(),
         vernacularLanguage: $('vernacularLanguage').value.trim(),
         vernacularEmployeeAddress: $('vernacularEmployeeAddress').value.trim(),
+        imagesSectionTitle: $('imagesSectionTitle').value.trim() || 'SHOP / BUSINESS PREMISES PHOTOGRAPHS',
         showLogoToggle: $('showLogoToggle').checked,
-        showWatermarkToggle: $('showWatermarkToggle').checked,
-        showSignBlocksToggle: $('showSignBlocksToggle').checked
+        showWatermarkToggle: $('showWatermarkToggle').checked
       };
     }
 
@@ -2002,7 +2086,7 @@
         },
         {
           type: 'clause', num: '7.4.',
-          en: `The Borrower confirms having perused, understood and agreed to the Lender's method of calculating the Installments (${d.interestCalcMode !== 'schedule' ? 'Flat-rate annualized interest basis' : 'Reducing balance basis'}) as also the division thereof into principal and interest.`,
+          en: `The Borrower confirms having perused, understood and agreed to the Lender's method of calculating the Installments (${d.interestCalcMode !== 'schedule' ? `Flat-rate annualized interest basis amortized on an equivalent reducing-balance ROI of ${trimNum(sched.equivalentReducingRate)}% p.a. nominal` : 'Reducing balance basis'}) as also the division thereof into principal and interest.`,
           hi: 'उधारकर्ता पुष्टि करता है कि उसने किश्तों की गणना करने और उन्हें मूलधन व ब्याज में विभाजित करने के तरीके को पढ़कर, समझकर सहमति दे दी है।'
         },
         {
@@ -2287,8 +2371,8 @@
             { type: 'p', en: 'Sir,\nSubject: Disbursement Request Letter from the Borrower' },
             {
               type: 'p',
-              en: `Pursuant to the Loan Agreement dated ${d.agreementDate} executed between ${lender} and Borrower, I/we have received sanction letter for the Loan amount of Rs. ${fmtMoney(d.loanAmount)}/- (Rupees ${loanAmtWords} Only) from ${lender} vide Loan Application Number ${d.loanAppNo || '-'}. After agreed deductions (Processing Fee, 18% GST, etc.), the net disbursable amount is Rs. ${fmtMoney(d.netDisbursedAmount)}/- (Rupees ${netAmtWords} Only).`,
-              hi: `ऋण समझौते दिनांक ${d.agreementDate} के अनुसार मुझे/हमें ${lender} से ऋण आवेदन संख्या ${d.loanAppNo || '-'} के माध्यम से रु. ${fmtMoney(d.loanAmount)}/- की स्वीकृति प्राप्त हुई है, जिसकी शुद्ध वितरणीय राशि रु. ${fmtMoney(d.netDisbursedAmount)}/- (रुपये ${netAmtWords} केवल) है।`
+              en: `Pursuant to the Loan Agreement dated ${d.agreementDate} executed between ${lender} and Borrower, I/we have received sanction letter for the Loan amount of Rs. ${fmtMoney(d.loanAmount)}/- (Rupees ${loanAmtWords} Only) from ${lender}${d.loanAppNo ? ` vide Loan Application Number ${d.loanAppNo}` : ''}. After agreed deductions (Processing Fee, 18% GST, etc.), the net disbursable amount is Rs. ${fmtMoney(d.netDisbursedAmount)}/- (Rupees ${netAmtWords} Only).`,
+              hi: `ऋण समझौते दिनांक ${d.agreementDate} के अनुसार मुझे/हमें ${lender} से${d.loanAppNo ? ` ऋण आवेदन संख्या ${d.loanAppNo} के माध्यम से` : ''} रु. ${fmtMoney(d.loanAmount)}/- की स्वीकृति प्राप्त हुई है, जिसकी शुद्ध वितरणीय राशि रु. ${fmtMoney(d.netDisbursedAmount)}/- (रुपये ${netAmtWords} केवल) है।`
             },
             {
               type: 'p',
@@ -2410,18 +2494,86 @@
             },
             {
               type: 'clause', num: '7.',
-              en: 'I/We authorise Lender to inform me/us about beneficial financial products or services and purge submitted documents if the case is not approved/disbursed within 3 months.',
-              hi: 'यदि आवेदन 3 महीने में वितरित नहीं होता है तो प्रस्तुत दस्तावेजों को नियमानुसार निस्तारित करने के लिए मैं/हम ऋणदाता को अधिकृत करते हैं।'
+              en: 'I/We hereby authorise Lender to market/sell/promote/endorse any other product or service beneficial to me/us.',
+              hi: 'मैं/हम ऋणदाता को मेरे/हमारे लिए लाभकारी किसी अन्य उत्पाद या सेवा के विपणन/प्रचार/समर्थन के लिए अधिकृत करते हैं।'
             },
             {
               type: 'clause', num: '8.',
-              en: 'I/We hereby authorise Lender\'s authorised person(s)/Agency to visit my/our residence & business premises for KYC/field verification, including taking premises photographs.',
-              hi: 'मैं/हम सत्यापन हेतु निवास और व्यावसायिक परिसर के निरीक्षण (फोटोग्राफ सहित) के लिए ऋणदाता के अधिकृत व्यक्ति को अनुमति देते हैं।'
+              en: 'I/We hereby authorise Lender to purge the documents submitted by me/us, if the case is not disbursed/approved for whatever reason within 3 months of application.',
+              hi: 'यदि आवेदन के 3 महीने के भीतर किसी भी कारण से ऋण वितरित/अनुमोदित नहीं होता है, तो मैं/हम ऋणदाता को प्रस्तुत दस्तावेजों को निस्तारित करने हेतु अधिकृत करते हैं।'
             },
             {
               type: 'clause', num: '9.',
-              en: 'I/We hereby give express consent to Lender to disclose furnished information to Central KYC Registry (CKYC), Credit Information Companies (CIBIL etc.) and Information Utilities under IBC 2016, and register me/us on CKYC if not already registered.',
+              en: 'I/We hereby provide my/our consent to avail information on products and services of other Companies and authorise to cross sell other company\'s product and services.',
+              hi: 'मैं/हम अन्य कंपनियों के उत्पादों और सेवाओं की जानकारी प्राप्त करने हेतु सहमति देते हैं।'
+            },
+            {
+              type: 'clause', num: '10.',
+              en: 'I/We hereby authorise Lender\'s authorised person(s)/Agency to visit my/our residence & business premises for verification, which includes taking photographs.',
+              hi: 'मैं/हम सत्यापन हेतु मेरे/हमारे निवास और व्यावसायिक परिसर में जाने (जिसमें फोटोग्राफ लेना शामिल है) के लिए ऋणदाता के अधिकृत व्यक्ति/एजेंसी को अधिकृत करते हैं।'
+            },
+            {
+              type: 'clause', num: '11.',
+              en: 'I/We hereby agree to give my/our express consent to Lender to disclose all the information and data furnished by me/us and/or to receive information from Central KYC Registry/third parties including but not limited to vendors, outsourcing agencies, business correspondents for analysing, processing, report generation, storing, record keeping or to various credit information companies/credit bureaus e.g. Credit Information Bureau (India) Limited (CIBIL), or to information utilities under the Insolvency and Bankruptcy Code 2016 through physical or SMS or email or any other mode; in case I am not registered on the CKYC portal, I provide consent to the Lender to get me registered on the portal.',
               hi: 'मैं/हम CKYC पोर्टल, क्रेडिट सूचना कंपनियों (CIBIL आदि) और IBC 2016 के तहत सूचना उपयोगिताओं को डेटा साझा करने एवं CKYC पंजीकरण हेतु स्पष्ट सहमति देते हैं।'
+            }
+          ]
+        },
+        {
+          id: 'repaymentConsent',
+          title: 'LOAN REPAYMENT & RECOVERY CONSENT',
+          titleHi: 'ऋण भुगतान एवं रिकवरी सहमति पत्र',
+          blocks: [
+            { type: 'p', en: `Company Name: ${lender}` },
+            {
+              type: 'section',
+              en: '1. Home & Office Visit',
+              hi: '1. घर और ऑफिस पर विजिट'
+            },
+            {
+              type: 'p',
+              en: `If I fail to pay my loan EMI or outstanding amount on time, authorised employees or recovery representatives of ${lender} may visit my registered residential or office address without prior intimation to discuss the pending payment.`,
+              hi: `यदि मैं अपने लोन की EMI या बकाया राशि समय पर जमा नहीं करता/करती हूँ, तो ${lender} के अधिकृत कर्मचारी या रिकवरी प्रतिनिधि मेरे द्वारा दिए गए घर के पते या ऑफिस के पते पर भुगतान के संबंध में बात करने के लिए बिना पहले से सूचना दिए आ सकते हैं।`
+            },
+            {
+              type: 'section',
+              en: '2. Phone Calls',
+              hi: '2. फोन कॉल'
+            },
+            {
+              type: 'p',
+              en: 'I agree that the company may call or message me without prior intimation regarding my loan EMI, outstanding amount and repayment follow-ups.',
+              hi: 'मैं सहमति देता/देती हूँ कि कंपनी मुझे लोन की EMI, बकाया भुगतान और रिकवरी के संबंध में बिना पहले से सूचना दिए फोन कॉल या मैसेज कर सकती है।'
+            },
+            {
+              type: 'section',
+              en: '3. Contacting References',
+              hi: '3. रेफरेंस नंबर पर संपर्क'
+            },
+            {
+              type: 'p',
+              en: 'If the company is unable to contact me, it may contact the reference numbers provided by me to request assistance in reaching me or ask me to contact the company.',
+              hi: 'यदि कंपनी मुझसे संपर्क नहीं कर पाती है, तो वह मेरे द्वारा दिए गए रेफरेंस नंबरों पर संपर्क करके मुझसे बात करवाने या मुझे कंपनी से संपर्क करने का अनुरोध कर सकती है।'
+            },
+            {
+              type: 'section',
+              en: '4. My Responsibility',
+              hi: '4. मेरी जिम्मेदारी'
+            },
+            {
+              type: 'p',
+              en: 'I understand that timely repayment of my loan EMI is my responsibility. In case of delayed payment, the company may initiate recovery procedures as per applicable rules.',
+              hi: 'मैं समझता/समझती हूँ कि लोन की EMI समय पर जमा करना मेरी जिम्मेदारी है। भुगतान में देरी होने पर कंपनी नियमानुसार रिकवरी की प्रक्रिया कर सकती है।'
+            },
+            {
+              type: 'section',
+              en: '5. Declaration',
+              hi: '5. सहमति'
+            },
+            {
+              type: 'p',
+              en: 'I have read and understood all the above points. I voluntarily accept and agree to this consent.',
+              hi: 'मैंने ऊपर दी गई सभी बातें पढ़ और समझ ली हैं। मैं अपनी इच्छा से इस सहमति पत्र को स्वीकार करता/करती हूँ।'
             }
           ]
         }
@@ -2432,7 +2584,7 @@
 
     function renderBlocksHtml(blocks, isBilingual) {
       return blocks.map((b) => {
-        const hiHtml = isBilingual && b.hi ? `<span class="doc-hi">${esc(b.hi)}</span>` : '';
+        const hiHtml = isBilingual && b.hi ? `<span class="doc-hi">${esc(b.hi).replace(/\n/g, '<br/>')}</span>` : '';
         if (b.type === 'title') {
           return `<div class="doc-title">${esc(b.en)}</div>`;
         }
@@ -2475,28 +2627,6 @@
       }).join('');
     }
 
-    function renderSigGridHtml(d) {
-      if (!d.showSignBlocksToggle) return '';
-      return `
-        <div class="sig-grid">
-          <div class="sig-slot">
-            <div><strong>For ${esc(d.companyName)}</strong></div>
-            <div class="sig-line">Authorised Signatory</div>
-          </div>
-          <div class="sig-slot">
-            <div><strong>Borrower</strong><br/>${esc(d.applicantName || '')}</div>
-            <div class="sig-line">Borrower Signature</div>
-          </div>
-          ${d.coApplicantName ? `
-            <div class="sig-slot">
-              <div><strong>Co-Borrower</strong><br/>${esc(d.coApplicantName)}</div>
-              <div class="sig-line">Co-Borrower Signature</div>
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }
-
     function renderPreview() {
       const d = readFormData();
       const sched = computeSchedule(d);
@@ -2506,7 +2636,7 @@
       $('sumEmi').textContent = `Rs. ${fmtMoney(sched.emi2)}`;
       $('sumNet').textContent = `Rs. ${fmtMoney(d.netDisbursedAmount)}`;
       $('sumPayable').textContent = `Rs. ${fmtMoney(d.totalPayableAmount)}`;
-      $('previewMeta').textContent = `${sched.rows.length} installments (${d.repaymentFreq}) • ${d.interestCalcMode !== 'schedule' ? 'Flat Interest' : 'Reducing'} • A4 Format`;
+      $('previewMeta').textContent = `${sched.rows.length} installments (${d.repaymentFreq}) • ${d.interestCalcMode !== 'schedule' ? `Flat Interest (Eq. Reducing ${sched.equivalentReducingRate}% p.a.)` : 'Reducing'} • A4 Format`;
 
       const watermarkHtml = d.showWatermarkToggle
         ? `<img class="doc-watermark" src="${LOGO_DATA_URI}" alt="" />`
@@ -2537,8 +2667,6 @@
         `
         : '';
 
-      const sigHtml = renderSigGridHtml(d);
-
       const scheduleRowsHtml = sched.rows.map((r) => `
         <tr>
           <td>${r.no}</td>
@@ -2559,28 +2687,53 @@
         `
         : '';
 
+      const hasImagesPage = uploadedImages.length > 0;
+
       const annexHtml = content.annexSections.map((sec, idx) => `
-        <div class="letter-page ${idx < content.annexSections.length - 1 ? 'page-break' : ''}">
+        <div class="letter-page ${(idx < content.annexSections.length - 1 || hasImagesPage) ? 'page-break' : ''}">
           ${watermarkHtml}
           <div class="doc-title" style="font-size:13.5pt;">${esc(sec.title)}</div>
+          ${isBilingual && sec.titleHi ? `<div class="doc-hi" style="text-align:center; font-size:10.5pt; font-weight:700; margin-top:-5px; margin-bottom:10px;">${esc(sec.titleHi)}</div>` : ''}
           ${renderBlocksHtml(sec.blocks, isBilingual)}
-          ${sigHtml}
           <div class="doc-page-footer">
             <span>${esc(d.companyName)} &bull; ${esc(sec.title)}</span>
-            <span>${esc(d.loanAppNo ? 'App No: ' + d.loanAppNo : '')}</span>
+            <span></span>
           </div>
         </div>
       `).join('');
+
+      const imagesPageHtml = hasImagesPage
+        ? `
+          <div class="letter-page">
+            ${watermarkHtml}
+            <div class="doc-title" style="font-size:13.5pt;">${esc(d.imagesSectionTitle)}</div>
+            <div class="doc-p">
+              <strong>Borrower:</strong> ${esc(d.applicantName || '-')}${d.businessName ? ` &nbsp;|&nbsp; <strong>Business:</strong> ${esc(d.businessName)}` : ''}${d.businessAddress ? `<br/><strong>Premises Address:</strong> ${esc(d.businessAddress)}` : ''}
+            </div>
+            <div class="photo-grid">
+              ${uploadedImages.map((img, i) => `
+                <div class="photo-card">
+                  <img src="${esc(img.dataUrl)}" alt="${esc(img.caption || ('Photo ' + (i + 1)))}" />
+                  <div class="photo-caption">${i + 1}. ${esc(img.caption || ('Shop / Premises Photo ' + (i + 1)))}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="doc-page-footer">
+              <span>${esc(d.companyName)} &bull; ${esc(d.imagesSectionTitle)}</span>
+              <span></span>
+            </div>
+          </div>
+        `
+        : '';
 
       const html = `
         <div class="letter-page page-break">
           ${watermarkHtml}
           ${letterheadHtml}
           ${renderBlocksHtml(content.agreementBlocks, isBilingual)}
-          ${sigHtml}
           <div class="doc-page-footer">
             <span>${esc(d.companyName)} &bull; Loan Agreement</span>
-            <span>${esc(d.loanAppNo ? 'App No: ' + d.loanAppNo : '')}</span>
+            <span></span>
           </div>
         </div>
 
@@ -2605,10 +2758,9 @@
             <thead><tr><th style="width:10%;">Sr.no.</th><th style="width:45%;">Parameter</th><th>Details</th></tr></thead>
             <tbody>${content.kfsPart2Rows.map((r) => `<tr><td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody>
           </table>
-          ${sigHtml}
           <div class="doc-page-footer">
             <span>${esc(d.companyName)} &bull; Schedule &amp; Key Fact Statement</span>
-            <span>${esc(d.loanAppNo ? 'App No: ' + d.loanAppNo : '')}</span>
+            <span></span>
           </div>
         </div>
 
@@ -2631,10 +2783,9 @@
           <div class="doc-p">
             <strong>Note:</strong> All the aforesaid fees and charges are exclusive of applicable taxes, duties, levies, surcharges and cess as may be applicable from time to time. All charges not mentioned hereinabove shall be referred from the Sanction Letter. Sanction Letter shall be treated as part and parcel of this Agreement.
           </div>
-          ${sigHtml}
           <div class="doc-page-footer">
             <span>${esc(d.companyName)} &bull; Repayment Schedule</span>
-            <span>${esc(d.loanAppNo ? 'App No: ' + d.loanAppNo : '')}</span>
+            <span></span>
           </div>
         </div>
 
@@ -2645,14 +2796,14 @@
             <thead><tr><th style="width:10%;">Sr.no.</th><th style="width:52%;">Parameter</th><th>Details</th></tr></thead>
             <tbody>${content.aprRows.map((r) => `<tr><td><strong>${esc(r[0])}</strong></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')}</tbody>
           </table>
-          ${sigHtml}
           <div class="doc-page-footer">
             <span>${esc(d.companyName)} &bull; Computation of APR</span>
-            <span>${esc(d.loanAppNo ? 'App No: ' + d.loanAppNo : '')}</span>
+            <span></span>
           </div>
         </div>
 
         ${annexHtml}
+        ${imagesPageHtml}
       `;
 
       $('letterPreview').innerHTML = html;
@@ -2694,7 +2845,7 @@
       }
 
       function ensureSpace(neededMm) {
-        if (y + neededMm > pageH - 15) {
+        if (y + neededMm > pageH - 22) {
           addNewPage();
         }
       }
@@ -2713,34 +2864,10 @@
         }
       }
 
-      function renderSigRowPdf() {
-        if (!d.showSignBlocksToggle) return;
-        ensureSpace(20);
-        y += 4;
-        const slots = [`For ${d.companyName}\nAuthorised Signatory`, `Borrower\n${d.applicantName || ''}`];
-        if (d.coApplicantName) slots.push(`Co-Borrower\n${d.coApplicantName}`);
-        const colW = contentW / slots.length;
-        slots.forEach((txt, idx) => {
-          const sx = marginL + idx * colW;
-          doc.setDrawColor(203, 213, 225);
-          doc.setLineWidth(0.25);
-          doc.rect(sx, y, colW - 3, 15);
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(7.6);
-          doc.setTextColor(12, 26, 48);
-          const lines = doc.splitTextToSize(txt, colW - 7);
-          doc.text(lines[0] || '', sx + 2, y + 4.5);
-          doc.setFont('helvetica', 'normal');
-          if (lines[1]) doc.text(lines[1], sx + 2, y + 8.5);
-          doc.text('Signature: _______________', sx + 2, y + 13.2);
-        });
-        y += 18;
-      }
-
       function renderTablePdf(head, body, colStyles = {}) {
         doc.autoTable({
           startY: y,
-          margin: { top: 14, bottom: 16, left: marginL, right: marginR },
+          margin: { top: 14, bottom: 22, left: marginL, right: marginR },
           theme: 'grid',
           rowPageBreak: 'avoid',
           didDrawPage: (hookData) => {
@@ -2866,7 +2993,6 @@
       }
 
       renderBlocksPdf(content.agreementBlocks);
-      renderSigRowPdf();
 
       // Schedule & KFS Page
       addNewPage();
@@ -2904,7 +3030,6 @@
         1: { cellWidth: contentW * 0.45 },
         2: { cellWidth: contentW * 0.45 }
       });
-      renderSigRowPdf();
 
       // Repayment Schedule Page
       addNewPage();
@@ -2913,7 +3038,7 @@
       y += 1.5;
       doc.autoTable({
         startY: y,
-        margin: { top: 14, bottom: 16, left: marginL, right: marginR },
+        margin: { top: 14, bottom: 22, left: marginL, right: marginR },
         theme: 'grid',
         showHead: 'everyPage',
         didDrawPage: (hookData) => {
@@ -2946,7 +3071,6 @@
         'Note: All the aforesaid fees and charges are exclusive of applicable taxes, duties, levies, surcharges and cess as may be applicable from time to time. All charges not mentioned hereinabove shall be referred from the Sanction Letter. Sanction Letter shall be treated as part and parcel of this Agreement.',
         marginL, 3.8, 8.5, false
       );
-      renderSigRowPdf();
 
       // Computation of APR Page
       addNewPage();
@@ -2958,7 +3082,6 @@
         1: { cellWidth: contentW * 0.52 },
         2: { cellWidth: contentW * 0.38 }
       });
-      renderSigRowPdf();
 
       // Annexures
       for (const sec of content.annexSections) {
@@ -2967,7 +3090,60 @@
         writeWrapped(sec.title, pageW / 2, 5.5, 12.8, true, contentW, 'center');
         y += 2;
         renderBlocksPdf(sec.blocks);
-        renderSigRowPdf();
+      }
+
+      // Last Page: Shop / Premises Photographs (if uploaded)
+      if (uploadedImages.length > 0) {
+        addNewPage();
+        doc.setTextColor(12, 26, 48);
+        writeWrapped(d.imagesSectionTitle || 'SHOP / BUSINESS PREMISES PHOTOGRAPHS', pageW / 2, 5.5, 12.8, true, contentW, 'center');
+        y += 2;
+        doc.setTextColor(15, 23, 42);
+        const subInfo = `Borrower: ${d.applicantName || '-'}${d.businessName ? ' | Business: ' + d.businessName : ''}${d.businessAddress ? '\nPremises Address: ' + d.businessAddress : ''}`;
+        writeWrapped(subInfo, marginL, 4.0, 8.8, false);
+        y += 3;
+
+        const gap = 6;
+        const cellW = (contentW - gap) / 2;
+        const imgBoxH = 78;
+        const cardH = imgBoxH + 12;
+
+        for (let i = 0; i < uploadedImages.length; i += 2) {
+          if (y + cardH > pageH - 22) {
+            addNewPage();
+          }
+          for (let col = 0; col < 2 && i + col < uploadedImages.length; col++) {
+            const img = uploadedImages[i + col];
+            const cx = marginL + col * (cellW + gap);
+            doc.setDrawColor(203, 213, 225);
+            doc.setFillColor(250, 250, 250);
+            doc.rect(cx, y, cellW, cardH, 'FD');
+
+            const pad = 2.5;
+            const maxW = cellW - pad * 2;
+            const maxH = imgBoxH - pad * 2;
+            const iw = Number(img.width) || 4;
+            const ih = Number(img.height) || 3;
+            const ratio = Math.min(maxW / iw, maxH / ih);
+            const drawW = iw * ratio;
+            const drawH = ih * ratio;
+            const ix = cx + (cellW - drawW) / 2;
+            const iy = y + pad + (maxH - drawH) / 2;
+
+            try {
+              const fmt = img.dataUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+              doc.addImage(img.dataUrl, fmt, ix, iy, drawW, drawH);
+            } catch (e) {}
+
+            const cap = `${i + col + 1}. ${img.caption || ('Shop / Premises Photo ' + (i + col + 1))}`;
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.2);
+            doc.setTextColor(12, 26, 48);
+            const capLines = doc.splitTextToSize(cap, cellW - 6);
+            doc.text(capLines.slice(0, 2), cx + cellW / 2, y + imgBoxH + 4.5, { align: 'center' });
+          }
+          y += cardH + 5;
+        }
       }
 
       // Page footers on every page
@@ -2980,7 +3156,7 @@
         doc.setFont('helvetica', 'normal');
         doc.setFontSize(7.5);
         doc.setTextColor(100, 116, 139);
-        doc.text(`${d.companyName} | Loan Agreement${d.loanAppNo ? ' | App No: ' + d.loanAppNo : ''}`, marginL, pageH - 7.5);
+        doc.text(`${d.companyName} | Loan Agreement`, marginL, pageH - 7.5);
         doc.text(`Page ${p} of ${totalPages}`, pageW - marginR, pageH - 7.5, { align: 'right' });
       }
 
@@ -2994,6 +3170,83 @@
       );
     }
 
+    function renderUploadedImagesList() {
+      const list = $('uploadedImagesList');
+      if (!list) return;
+      if (!uploadedImages.length) {
+        list.innerHTML = '<div style="font-size:11.5px; color:#64748b; text-align:center; padding:4px;">No images uploaded yet.</div>';
+        return;
+      }
+      list.innerHTML = uploadedImages.map((img, idx) => `
+        <div class="uploaded-item">
+          <img src="${esc(img.dataUrl)}" alt="Photo ${idx + 1}" />
+          <input type="text" value="${esc(img.caption)}" placeholder="Photo caption (e.g. Shop Front)" data-img-caption-idx="${idx}" />
+          <button type="button" class="btn-mini" data-img-remove-idx="${idx}" title="Remove photo" style="color:#dc2626;">&times;</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('input[data-img-caption-idx]').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const i = Number(e.target.getAttribute('data-img-caption-idx'));
+          if (uploadedImages[i]) {
+            uploadedImages[i].caption = e.target.value;
+            renderPreview();
+          }
+        });
+      });
+
+      list.querySelectorAll('button[data-img-remove-idx]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const i = Number(e.target.getAttribute('data-img-remove-idx'));
+          uploadedImages.splice(i, 1);
+          renderUploadedImagesList();
+          renderPreview();
+        });
+      });
+    }
+
+    function compressImageFile(file, indexOffset) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const rawUrl = reader.result;
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1200;
+            let w = img.naturalWidth || 800;
+            let h = img.naturalHeight || 600;
+            if (w > maxDim || h > maxDim) {
+              const s = maxDim / Math.max(w, h);
+              w = Math.round(w * s);
+              h = Math.round(h * s);
+            }
+            let outUrl = rawUrl;
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              outUrl = canvas.toDataURL('image/jpeg', 0.85);
+            } catch (e) {}
+            const baseName = String(file.name || '').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+            resolve({
+              caption: baseName || `Shop / Premises Photo ${indexOffset + 1}`,
+              dataUrl: outUrl,
+              width: w,
+              height: h
+            });
+          };
+          img.onerror = () => resolve(null);
+          img.src = rawUrl;
+        };
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      });
+    }
+
     function applyFormData(data, keepOverrides = false) {
       const merged = { ...SAMPLE_DATA, ...data, gstPercent: FIXED_GST_PERCENT };
       for (const [k, v] of Object.entries(merged)) {
@@ -3002,6 +3255,10 @@
         if (el.type === 'checkbox') el.checked = Boolean(v);
         else el.value = v;
       }
+      if (Array.isArray(data.uploadedImages)) {
+        uploadedImages = data.uploadedImages.map((x) => ({ ...x }));
+      }
+      renderUploadedImagesList();
       const pfAmt = parseFloat($('processingFee').value) || 0;
       $('gstPercent').value = FIXED_GST_PERCENT;
       $('gstAmount').value = trimNum(round2((pfAmt * FIXED_GST_PERCENT) / 100));
@@ -3134,7 +3391,7 @@
 
     $('btnClearForm').addEventListener('click', () => {
       [
-        'applicantName', 'applicantAddress', 'applicantPan', 'applicantAadhaar',
+        'applicantName', 'applicantAddress', 'registeredMobile', 'applicantPan', 'applicantAadhaar',
         'coApplicantName', 'coApplicantAddress', 'coApplicantPan', 'coApplicantAadhaar',
         'coBorrower2Name', 'coBorrower3Name', 'businessName', 'businessAddress', 'loanAppNo',
         'bankAccountHolder', 'bankName', 'bankAccountNumber', 'bankIfsc', 'bankBranch',
@@ -3142,6 +3399,8 @@
       ].forEach((id) => {
         if ($(id)) $(id).value = '';
       });
+      uploadedImages = [];
+      renderUploadedImagesList();
       $('agreementDate').value = '-';
       $('disbursalDate').value = '-';
       $('disbursalMode').value = '-';
@@ -3155,21 +3414,54 @@
       };
       syncDerivedFields('loanAmount');
       renderPreview();
-      showToast('Cleared borrower & bank details.');
+      showToast('Cleared borrower, bank & image details.');
+    });
+
+    $('shopImagesInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const startLen = uploadedImages.length;
+      const items = await Promise.all(files.map((f, idx) => compressImageFile(f, startLen + idx)));
+      const valid = items.filter(Boolean);
+      uploadedImages.push(...valid);
+      e.target.value = '';
+      renderUploadedImagesList();
+      renderPreview();
+      if (valid.length) showToast(`Added ${valid.length} image(s) to last page.`);
+    });
+
+    $('btnClearImages').addEventListener('click', () => {
+      uploadedImages = [];
+      renderUploadedImagesList();
+      renderPreview();
+      showToast('Cleared uploaded images.');
     });
 
     $('btnPrint').addEventListener('click', () => window.print());
     $('btnDownloadPdf').addEventListener('click', downloadVectorPdf);
 
     $('btnSaveDraft').addEventListener('click', () => {
-      const d = readFormData();
+      const d = { ...readFormData(), uploadedImages: uploadedImages.slice(0, 12) };
       const drafts = getDrafts();
       const existingIdx = drafts.findIndex((x) => x.loanAppNo && x.loanAppNo === d.loanAppNo);
       if (existingIdx >= 0) drafts[existingIdx] = d;
       else drafts.unshift(d);
-      localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts.slice(0, 30)));
-      refreshDraftSelect();
-      showToast('Agreement saved locally!');
+      try {
+        localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts.slice(0, 30)));
+        refreshDraftSelect();
+        showToast('Agreement saved locally!');
+      } catch {
+        const dNoImgs = readFormData();
+        const draftsLite = getDrafts();
+        draftsLite.unshift(dNoImgs);
+        try {
+          localStorage.setItem(DRAFTS_KEY, JSON.stringify(draftsLite.slice(0, 15)));
+          refreshDraftSelect();
+          showToast('Agreement saved locally (photos skipped due to browser storage limit).');
+        } catch {
+          showToast('Could not save draft: browser storage full.');
+        }
+      }
     });
 
     $('savedDraftsSelect').addEventListener('change', (e) => {
