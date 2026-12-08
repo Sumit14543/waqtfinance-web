@@ -1,3 +1,8 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/../includes/generator_auth.php';
+waqt_require_generator_auth('Loan Agreement & KFS Generator');
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -803,6 +808,7 @@
       <button type="button" class="btn btn-primary" id="btnDownloadPdf">
         <i class="fa-solid fa-file-arrow-down"></i> Download PDF
       </button>
+      <?= waqt_generator_lock_button_html('btn btn-outline') ?>
     </div>
   </header>
 

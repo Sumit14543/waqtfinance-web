@@ -11,8 +11,8 @@
     Header set Referrer-Policy "strict-origin-when-cross-origin"
     Header set X-XSS-Protection "1; mode=block"
     
-    # Auto-Noindex for Admin Control Panel
-    SetEnvIf Request_URI "(^|/)control-panel(/|$)" IS_ADMIN
+    # Auto-Noindex for Admin Control Panel & Internal Generators
+    SetEnvIf Request_URI "(^|/)(control-panel|sanction-letter-generator|loan-agreement-generator)(/|$)" IS_ADMIN
     Header always set X-Robots-Tag "noindex, nofollow" env=IS_ADMIN
 </IfModule>
 
@@ -152,6 +152,7 @@ RewriteRule ^commercial-vehical-loan-giude/?$ blog/commercial-vehicle-loan-guide
 RewriteRule ^Default\.aspx$ / [R=301,L,NC]
 RewriteRule ^bussiness-loan/?$ business-loan [R=301,L,NC]
 RewriteRule ^index\.html$ / [R=301,L,NC]
+RewriteRule ^(sanction-letter-generator|loan-agreement-generator)/index\.html$ /$1/ [R=301,L,NC]
 RewriteRule ^payday-loan\.php$ pay-day-loan [R=301,L,NC]
 RewriteRule ^edi-loan-complete-guide/?$ blog/edi-loan-complete-guide [R=301,L,NC]
 RewriteRule ^polices/?$ privacy-policy [R=301,L,NC]
