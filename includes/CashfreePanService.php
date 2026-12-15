@@ -57,11 +57,16 @@ if (!function_exists('waqt_pan_extract_holder_name')) {
 if (!function_exists('waqt_pan_cache_hash')) {
     function waqt_pan_cache_hash(string $pan): string
     {
-        $secret = function_exists('waqt_sensitive_key')
-            ? waqt_sensitive_key()
-            : hash('sha256', (string)(env_value('APP_SECRET_KEY', 'waqt_pan_cache_key_2026') ?? 'waqt_pan_cache_key_2026'), true);
+        if (function_exists('waqt_sensitive_key')) {
+            return hash_hmac('sha256', $pan, waqt_sensitive_key());
+        }
 
-        return hash_hmac('sha256', $pan, $secret);
+        $appSecret = (string)(env_value('APP_SECRET_KEY', '') ?? '');
+        if ($appSecret === '') {
+            throw new RuntimeException('APP_SECRET_KEY is required for PAN cache hashing.');
+        }
+
+        return hash_hmac('sha256', $pan, hash('sha256', $appSecret, true));
     }
 }
 
