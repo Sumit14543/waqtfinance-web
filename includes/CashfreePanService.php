@@ -280,6 +280,7 @@ if (!function_exists('waqt_cashfree_http_post')) {
             CURLOPT_POSTFIELDS => json_encode($body, JSON_UNESCAPED_SLASHES),
             CURLOPT_CONNECTTIMEOUT_MS => min(5000, $timeoutMs),
             CURLOPT_TIMEOUT_MS => $timeoutMs,
+            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
             CURLOPT_NOSIGNAL => 1,
         ]);
 
@@ -303,6 +304,65 @@ if (!function_exists('waqt_cashfree_http_post')) {
             'error' => '',
             'body' => (string)$rawBody,
             'data' => is_array($decoded) ? $decoded : null,
+        ];
+    }
+}
+
+if (!function_exists('waqt_cashfree_detect_outbound_ipv4')) {
+    function waqt_cashfree_detect_outbound_ipv4(): string
+    {
+        $ch = curl_init('https://api4.ipify.org');
+        if ($ch === false) {
+            return '';
+        }
+
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT_MS => 1500,
+            CURLOPT_TIMEOUT_MS => 2000,
+            CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4,
+            CURLOPT_NOSIGNAL => 1,
+        ]);
+        $ip = trim((string)curl_exec($ch));
+        curl_close($ch);
+
+        return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false ? $ip : '';
+    }
+}
+
+if (!function_exists('waqt_cashfree_ip_error_response')) {
+    function waqt_cashfree_ip_error_response(array $data, bool $detectLiveOutboundIp = true): array
+    {
+        $cfMessage = (string)($data['message'] ?? '');
+        $detectedIp = '';
+
+        if (preg_match('/\b(?:\d{1,3}\.){3}\d{1,3}\b/', $cfMessage, $matches) === 1) {
+            if (filter_var($matches[0], FILTER_VALIDATE_IP) !== false) {
+                $detectedIp = $matches[0];
+            }
+        }
+
+        if ($detectedIp === '' && $detectLiveOutboundIp) {
+            $detectedIp = waqt_cashfree_detect_outbound_ipv4();
+        }
+
+        if ($detectedIp !== '') {
+            error_log('Cashfree Secure ID IP whitelist block. Outbound IP: ' . $detectedIp);
+        } else {
+            error_log('Cashfree Secure ID IP whitelist block: ' . $cfMessage);
+        }
+
+        $ipHint = $detectedIp !== '' ? ' Outbound Server IP: ' . $detectedIp : '';
+
+        return [
+            'ok' => false,
+            'http_status' => 403,
+            'payload' => [
+                'status' => 'error',
+                'code' => 'IP_VALIDATION_FAILED',
+                'detected_ip' => $detectedIp !== '' ? $detectedIp : null,
+                'message' => 'Server IP is not whitelisted in Cashfree Secure ID. Please whitelist the server IP address in the Cashfree dashboard.' . $ipHint,
+            ],
         ];
     }
 }
@@ -401,15 +461,7 @@ if (!function_exists('waqt_cashfree_verify_pan')) {
 
         // Check IP whitelist failure (403 or ip_validation_failed)
         if ($httpCode === 403 || strtolower((string)($data['code'] ?? '')) === 'ip_validation_failed') {
-            return [
-                'ok' => false,
-                'http_status' => 403,
-                'payload' => [
-                    'status' => 'error',
-                    'code' => 'IP_VALIDATION_FAILED',
-                    'message' => 'Server IP is not whitelisted in Cashfree Secure ID. Please whitelist the server IP address in the Cashfree dashboard.',
-                ],
-            ];
+            return waqt_cashfree_ip_error_response($data, $httpClient === null);
         }
 
         // Retry rule 2: HTTP 200 with valid=true but registered_name / full_name is empty -> wait 250ms & retry once
@@ -431,15 +483,7 @@ if (!function_exists('waqt_cashfree_verify_pan')) {
             $data = is_array($resp['data']) ? $resp['data'] : [];
 
             if ($httpCode === 403 || strtolower((string)($data['code'] ?? '')) === 'ip_validation_failed') {
-                return [
-                    'ok' => false,
-                    'http_status' => 403,
-                    'payload' => [
-                        'status' => 'error',
-                        'code' => 'IP_VALIDATION_FAILED',
-                        'message' => 'Server IP is not whitelisted in Cashfree Secure ID. Please whitelist the server IP address in the Cashfree dashboard.',
-                    ],
-                ];
+                return waqt_cashfree_ip_error_response($data, $httpClient === null);
             }
         }
 
