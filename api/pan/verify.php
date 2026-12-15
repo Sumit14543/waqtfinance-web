@@ -41,7 +41,7 @@ $isLocal = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
     || str_contains($_SERVER['HTTP_HOST'] ?? '', 'localhost')
     || str_contains($_SERVER['HTTP_HOST'] ?? '', '127.0.0.1');
 $verifiedMobile = trim((string)($_SESSION['lead_verified_mobile'] ?? ($_SESSION['mobile_number'] ?? '')));
-$sessionAppId = trim((string)($input['application_id'] ?? ($_SESSION['app_id'] ?? '')));
+$sessionAppId = trim((string)($_SESSION['app_id'] ?? ''));
 
 if ($verifiedMobile === '' && $sessionAppId === '' && !$isLocal) {
     json_response([
