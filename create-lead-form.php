@@ -2917,20 +2917,20 @@ $aadhaarKycSession = $_SESSION['aadhaar_kyc_data'] ?? null;
                         <path d="M12 2c1.1 0 2 .9 2 2v2c1.7.3 3 1.8 3 3.6v1.4c1.2.6 2 1.8 2 3.2v2.8c0 1.7-1.3 3-3 3v2h2c.6 0 1 .4 1 1s-.4 1-1 1h-6v4h4c.6 0 1 .4 1 1s-.4 1-1 1H8c-.6 0-1-.4-1-1s.4-1 1-1h4v-4H6c-.6 0-1-.4-1-1s.4-1 1-1h2v-2c-1.7 0-3-1.3-3-3v-2.8c0-1.4.8-2.6 2-3.2V11c0-1.8 1.3-3.3 3-3.6V4c0-1.1.9-2 2-2zm0 4a1.5 1.5 0 0 1 1.5 1.5V9h-3V7.5A1.5 1.5 0 0 1 12 6z"/>
                     </svg>
                     <div class="pcr-gov-titles">
-                        <div class="pcr-gov-hi">à¤­à¤¾à¤°à¤¤ à¤¸à¤°à¤•à¤¾à¤°</div>
+                        <div class="pcr-gov-hi">&#2349;&#2366;&#2352;&#2340; &#2360;&#2352;&#2325;&#2366;&#2352;</div>
                         <div class="pcr-gov-en">GOVT. OF INDIA</div>
                     </div>
                 </div>
 
                 <div class="pcr-dept-right">
-                    <div class="pcr-dept-hi">à¤†à¤¯à¤•à¤° à¤µà¤¿à¤­à¤¾à¤—</div>
+                    <div class="pcr-dept-hi">&#2310;&#2351;&#2325;&#2352; &#2357;&#2367;&#2349;&#2366;&#2327;</div>
                     <div class="pcr-dept-en">INCOME TAX DEPARTMENT</div>
                 </div>
             </div>
 
             <!-- Sub Banner -->
             <div class="pcr-sub-banner">
-                à¤¸à¥à¤¥à¤¾à¤¯à¥€ à¤²à¥‡à¤–à¤¾ à¤¸à¤‚à¤–à¥à¤¯à¤¾ à¤•à¤¾à¤°à¥à¤¡ &bull; PERMANENT ACCOUNT NUMBER CARD
+                &#2360;&#2381;&#2341;&#2366;&#2351;&#2368; &#2354;&#2375;&#2326;&#2366; &#2360;&#2306;&#2326;&#2381;&#2351;&#2366; &#2325;&#2366;&#2352;&#2381;&#2337; &bull; PERMANENT ACCOUNT NUMBER CARD
             </div>
 
             <!-- Authentic Body (2 Columns: Real Details on Left, Hologram & QR on Right) -->
