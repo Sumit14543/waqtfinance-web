@@ -19,6 +19,7 @@ test_*.php
 
 # Logs & Temporary Cache
 storage/logs/*.log
+storage/pan_cache/*
 *.log
 
 # System & OS Files

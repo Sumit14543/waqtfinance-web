@@ -803,23 +803,14 @@ include 'includes/main-header.php';
             <div class="wf-pan-error" id="panVerifyError"></div>
             <div class="wf-pan-details" id="panDetailsBox" style="display:none;">
                 <div class="wf-pan-column">
-                    <div class="wf-pan-label">Name:</div>
+                    <div class="wf-pan-label">Registered Name:</div>
                     <div class="wf-pan-value" id="panNameValue">-</div>
-
-                    <div class="wf-pan-label">Date of Birth:</div>
-                    <div class="wf-pan-value" id="panDobValue">-</div>
-
-                    <div class="wf-pan-label">Aadhaar:</div>
-                    <div class="wf-pan-value" id="panAadhaarValue">-</div>
                 </div>
                 <div class="wf-pan-column">
                     <div class="wf-pan-label">PAN:</div>
                     <div class="wf-pan-value" id="panNumberValue">-</div>
 
-                    <div class="wf-pan-label">Gender:</div>
-                    <div class="wf-pan-value" id="panGenderValue">-</div>
-
-                    <div class="wf-pan-label">Status:</div>
+                    <div class="wf-pan-label">PAN Status:</div>
                     <div class="wf-pan-value text-success-custom" id="panStatusValue">-</div>
                 </div>
             </div>
@@ -1763,15 +1754,16 @@ declineBtn.addEventListener("click", function(){
             this.openPanModal();
             this.setPanModalLoading();
 
-            const fd = new FormData();
-            fd.append('pan', pan);
-
-            fetch('api/apply/verify_pan.php', {
+            fetch('api/pan/verify', {
                     method: 'POST',
                     headers: {
+                        'Content-Type': 'application/json',
                         'X-CSRF-Token': this.csrfToken
                     },
-                    body: fd
+                    body: JSON.stringify({
+                        pan: pan,
+                        csrf_token: this.csrfToken
+                    })
                 })
                 .then(res => this.parseJsonResponse(res))
                 .then(data => {
@@ -1797,12 +1789,9 @@ declineBtn.addEventListener("click", function(){
 
         renderPanDetails(data) {
             document.getElementById('panDetailsBox').style.display = 'grid';
-            document.getElementById('panNameValue').innerText = data.full_name || 'N/A';
-            document.getElementById('panDobValue').innerText = this.formatPanDate(data.dob) || 'N/A';
-            document.getElementById('panAadhaarValue').innerText = data.aadhaar || 'N/A';
-            document.getElementById('panStatusValue').innerText = data.pan_status || 'Valid';
+            document.getElementById('panNameValue').innerText = data.registered_name || data.full_name || 'N/A';
+            document.getElementById('panStatusValue').innerText = data.pan_status || 'VALID';
             document.getElementById('panNumberValue').innerText = data.pan || document.getElementById('panField').value;
-            document.getElementById('panGenderValue').innerText = data.gender || 'N/A';
         }
 
         formatPanDate(value) {

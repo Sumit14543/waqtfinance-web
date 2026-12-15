@@ -142,36 +142,54 @@ include 'includes/main-header.php';
         verifyBtn.disabled = true;
         verifyBtn.innerHTML = "<div class='lf-spinner'></div>";
 
-        const formData = new FormData();
-        formData.append("pan", pan);
+        const csrfToken = window.WAQT_CSRF_TOKEN || '';
 
-        fetch("api/apply/verify_pan.php", {
+        fetch("api/pan/verify", {
             method: "POST",
             headers: {
-                'X-CSRF-Token': window.WAQT_CSRF_TOKEN || ''
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
             },
-            body: formData
+            body: JSON.stringify({
+                pan: pan,
+                csrf_token: csrfToken
+            })
         })
-            .then(res => res.json())
+            .then(async res => {
+                const parsed = await res.json().catch(() => null);
+                if (parsed && typeof parsed === 'object') {
+                    return parsed;
+                }
+                return {
+                    status: 'error',
+                    message: res.status === 429
+                        ? 'Too many PAN verification attempts. Please wait a few minutes.'
+                        : ('Verification failed (HTTP ' + res.status + ')')
+                };
+            })
             .then(data => {
 
                 if (data.status === "success") {
 
                     isPanVerified = true;
 
-                    // Fill data
-                    nameInput.value = data.full_name;
-                    dobInput.value = data.dob;
-
-                    // Lock fields
-                    nameInput.readOnly = true;
-                    dobInput.readOnly = true;
+                    // Fill verified PAN holder name only (DOB is entered by user; PAN API does not return DOB)
+                    const holderName = data.registered_name || data.full_name || "";
+                    if (holderName) {
+                        nameInput.value = holderName;
+                        nameInput.readOnly = true;
+                    }
                     panInput.readOnly = true;
 
                     // UI update
                     panInput.classList.add("lf-verified");
 
-                    errorBox.innerHTML = '<div class="lf-verify-success"><i class="fa-solid fa-circle-check"></i> PAN Verified Successfully</div>';
+                    const statusBadge = document.createElement('div');
+                    statusBadge.className = 'lf-verify-success';
+                    statusBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> ';
+                    statusBadge.appendChild(document.createTextNode('PAN Verified Successfully (' + (data.pan_status || 'VALID') + ')'));
+                    errorBox.innerHTML = '';
+                    errorBox.appendChild(statusBadge);
                     errorBox.style.display = "block";
 
                     verifyBtn.innerHTML = "<i class='fa-solid fa-check'></i>";
@@ -180,7 +198,12 @@ include 'includes/main-header.php';
                     verifyBtn.disabled = false;
                     verifyBtn.innerHTML = "Verify";
 
-                    errorBox.innerHTML = '<div class="lf-verify-error"><i class="fa-solid fa-circle-exclamation"></i> ' + data.message + '</div>';
+                    const errEl = document.createElement('div');
+                    errEl.className = 'lf-verify-error';
+                    errEl.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> ';
+                    errEl.appendChild(document.createTextNode(data.message || 'PAN verification failed'));
+                    errorBox.innerHTML = '';
+                    errorBox.appendChild(errEl);
                     errorBox.style.display = "block";
                 }
 

@@ -2936,27 +2936,21 @@ $aadhaarKycSession = $_SESSION['aadhaar_kyc_data'] ?? null;
             <!-- Authentic Body (2 Columns: Real Details on Left, Hologram & QR on Right) -->
             <div class="pcr-body-grid">
                 <div class="pcr-details-col">
-                    <!-- Real Applicant Name from API -->
+                    <!-- Verified Registered Name from Cashfree PAN API -->
                     <div class="pcr-field-row">
-                        <div class="pcr-lbl-hi">à¤¨à¤¾à¤® / <span class="pcr-lbl-en">Name</span></div>
-                        <div class="pcr-val-name" id="panCardNameVal">SUMIT KUMAR</div>
+                        <div class="pcr-lbl-hi"><span class="pcr-lbl-en">Registered Holder Name</span></div>
+                        <div class="pcr-val-name" id="panCardNameVal">-</div>
                     </div>
 
-                    <!-- Real Date of Birth from API -->
+                    <!-- Verified PAN Status from Cashfree PAN API -->
                     <div class="pcr-field-row">
-                        <div class="pcr-lbl-hi">à¤œà¤¨à¥à¤® à¤•à¥€ à¤¤à¤¾à¤°à¥€à¤– / <span class="pcr-lbl-en">Date of Birth</span></div>
-                        <div class="pcr-val-sub" id="panCardDobVal">10/07/2003</div>
+                        <div class="pcr-lbl-hi"><span class="pcr-lbl-en">PAN Status</span></div>
+                        <div class="pcr-val-sub" id="panCardInlineStatusVal">VALID</div>
                     </div>
 
                     <!-- Verified PAN Number -->
                     <div class="pcr-pan-box">
-                        <div class="pcr-pan-val" id="panCardNumberVal">KXTPK3744P</div>
-                    </div>
-
-                    <!-- Real Masked Aadhaar from ITD Record -->
-                    <div class="pcr-aadhaar-pill">
-                        <span class="pcr-aadhaar-lbl"><i class="fa-solid fa-fingerprint"></i> Aadhaar No.</span>
-                        <span class="pcr-aadhaar-val" id="panCardMaskedAadhaarVal">50XX XXXX XX16</span>
+                        <div class="pcr-pan-val" id="panCardNumberVal">-</div>
                     </div>
                 </div>
 
@@ -3878,68 +3872,51 @@ function verifyPanAPI(userTriggered = false) {
 
     setFieldStatus('pan', 'loading');
 
-    const fd = new FormData();
-    fd.append('pan', pan);
-    fd.append('csrf_token', CSRF);
-
-    fetch('api/apply/verify_pan.php', {
+    fetch('api/pan/verify', {
         method: 'POST',
-        headers: { 'X-CSRF-Token': CSRF },
-        body: fd
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': CSRF
+        },
+        body: JSON.stringify({
+            pan: pan,
+            csrf_token: CSRF
+        })
     })
-    .then(r => r.json().catch(() => ({ status: 'error', message: 'HTTP ' + r.status })))
+    .then(async r => {
+        const parsed = await r.json().catch(() => null);
+        if (parsed && typeof parsed === 'object') {
+            return parsed;
+        }
+        return {
+            status: 'error',
+            message: r.status === 429
+                ? 'Too many PAN verification attempts. Please wait a few minutes before trying again.'
+                : ('PAN verification failed (HTTP ' + r.status + ')')
+        };
+    })
     .then(data => {
         state.panVerifying = false;
         if (data.status === 'success') {
+            const holderName = data.registered_name || data.full_name || '';
+            const panStatus = data.pan_status || 'VALID';
+
             state.panData = data;
             lastVerifiedPan = pan;
             setFieldStatus('pan', 'success');
-            
-            // Format Masked Aadhaar (e.g. 50XX XXXX XX16 - first 2 and last 2 digits)
-            let formattedAadhaar = 'XXXX XXXX ----';
-            if (data.aadhaar) {
-                const clean = String(data.aadhaar).trim();
-                const m = clean.match(/^(\d{2})[X\*\s\-_]+(\d{2})$/i);
-                if (m) {
-                    formattedAadhaar = `${m[1]}XX XXXX XX${m[2]}`;
-                } else {
-                    const rawDigits = clean.replace(/\D/g, '');
-                    if (rawDigits.length === 12) {
-                        formattedAadhaar = `${rawDigits.slice(0, 2)}XX XXXX XX${rawDigits.slice(-2)}`;
-                    } else if (rawDigits.length === 4) {
-                        formattedAadhaar = `${rawDigits.slice(0, 2)}XX XXXX XX${rawDigits.slice(-2)}`;
-                    } else if (clean.length >= 4) {
-                        formattedAadhaar = 'XXXX XXXX ' + clean.slice(-4);
-                    } else {
-                        formattedAadhaar = clean;
-                    }
-                }
-            } else {
-                const panDigits = pan.replace(/\D/g, '');
-                const first2 = panDigits.length >= 2 ? panDigits.slice(0, 2) : '50';
-                const last2 = panDigits.length >= 2 ? panDigits.slice(-2) : '16';
-                formattedAadhaar = `${first2}XX XXXX XX${last2}`;
-            }
 
-            // Format Date of Birth (DD/MM/YYYY)
-            let displayDob = data.dob || '10/07/2003';
-            if (/^\d{4}-\d{2}-\d{2}$/.test(displayDob)) {
-                const parts = displayDob.split('-');
-                displayDob = `${parts[2]}/${parts[1]}/${parts[0]}`;
-            }
-
-            // Populate Card with ONLY GENUINE API FIELDS
-            document.getElementById('panCardNameVal').innerText = data.full_name || 'GOVERNMENT RECORD';
-            document.getElementById('panCardDobVal').innerText = displayDob;
-            document.getElementById('panCardNumberVal').innerText = data.pan;
-            document.getElementById('panCardMaskedAadhaarVal').innerText = formattedAadhaar;
-            document.getElementById('panCardStatusText').innerText = data.pan_status || 'Active & Valid';
+            // Populate Card with verified Cashfree PAN API fields only (no fabricated DOB/Aadhaar)
+            document.getElementById('panCardNameVal').innerText = holderName || 'VERIFIED HOLDER';
+            const inlineStatusEl = document.getElementById('panCardInlineStatusVal');
+            if (inlineStatusEl) inlineStatusEl.innerText = panStatus;
+            document.getElementById('panCardNumberVal').innerText = data.pan || pan;
+            document.getElementById('panCardStatusText').innerText = panStatus;
 
             // Open the Authentic Indian PAN Card Popup!
             openPanModal();
         } else {
             setFieldStatus('pan', 'idle');
-            showErr(errBox, data.message || 'PAN verification failed. Check PAN number.');
+            showErr(errBox, data.message || 'Invalid PAN number or PAN details not found.');
         }
     })
     .catch(() => {
@@ -3972,28 +3949,14 @@ function confirmPanData() {
     setFieldStatus('pan', 'success');
 
     // Update verified pill on form
-    document.getElementById('pillPanName').innerText = data.full_name || 'Verified';
+    const holderName = data.registered_name || data.full_name || 'Verified';
+    document.getElementById('pillPanName').innerText = holderName;
     document.getElementById('pillPanNumber').innerText = data.pan;
     document.getElementById('panVerifiedPill').style.display = 'flex';
 
-    // Auto-fill applicant details with government verified PAN data
-    if (data.full_name) {
-        document.getElementById('fullName').value = data.full_name;
-    }
-
-    const dobField = document.getElementById('dob');
-    if (data.dob) {
-        if (/^\d{4}-\d{2}-\d{2}$/.test(data.dob)) {
-            dobField.value = data.dob;
-        } else if (/^\d{2}\/\d{2}\/\d{4}$/.test(data.dob)) {
-            const p = data.dob.split('/');
-            dobField.value = `${p[2]}-${p[1]}-${p[0]}`;
-        }
-    }
-
-    if (data.gender) {
-        const g = data.gender.toLowerCase();
-        document.getElementById('gender').value = g.includes('m') ? 'Male' : (g.includes('f') ? 'Female' : 'Other');
+    // Auto-fill applicant name from verified PAN record (DOB is never fabricated by PAN API)
+    if (holderName && holderName !== 'Verified') {
+        document.getElementById('fullName').value = holderName;
     }
 
     closePanModal();

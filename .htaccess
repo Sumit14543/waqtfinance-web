@@ -200,6 +200,7 @@ RewriteRule ^loan-in-([^/]+)/?$ location-detail.php?slug=$1 [L,QSA]
 
 # 6.4 API Extensionless Routing
 RewriteRule ^api/cibil/fetch/?$ api/cibil/fetch.php [L,QSA]
+RewriteRule ^api/pan/verify/?$ api/pan/verify.php [L,QSA]
 
 # 6.5 Aadhaar KYC Callback & Flow Clean Routing
 RewriteRule ^callback/?$ callback.php [L,QSA]
