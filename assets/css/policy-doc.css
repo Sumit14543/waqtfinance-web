@@ -237,7 +237,7 @@ body .wf-legal-sidebar h2.pd-toc-title { font-size: 12px !important; font-weight
 
     /* Company identity at the top of the printed copy (the site header is hidden). */
     html body .wf-policy-hero::before {
-        content: "WAQT FINANCE PRIVATE LIMITED  |  RBI-registered NBFC, Reg. No. B.10.00143  |  CIN U65923DL2022PTC396001  |  waqtfinance.com";
+        content: "WAQT FINANCE PRIVATE LIMITED  |  RBI-registered NBFC, Reg. No. B.10.00143  |  CIN U67120RJ1995PTC009521  |  waqtfinance.com";
         display: block; font-size: 9.5pt; color: #334155; border-bottom: 1px solid #cbd5e1;
         padding-bottom: 8px; margin-bottom: 14px; text-align: left; letter-spacing: 0;
     }

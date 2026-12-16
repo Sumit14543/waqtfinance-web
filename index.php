@@ -66,7 +66,7 @@ $seo_schema = [
             ]
         ],
         "identifier" => [
-            ["@type" => "PropertyValue", "propertyID" => "CIN", "value" => "U65923DL2022PTC396001"],
+            ["@type" => "PropertyValue", "propertyID" => "CIN", "value" => "U67120RJ1995PTC009521"],
             ["@type" => "PropertyValue", "propertyID" => "NBFC Registration Number", "value" => "B.10.00143"]
         ]
     ],

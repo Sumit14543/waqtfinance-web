@@ -304,7 +304,7 @@ include 'includes/main-header.php';
                         <tr><td><strong>Name:</strong></td><td>WAQT FINANCE PRIVATE LIMITED</td></tr>
                         <tr><td><strong>Type:</strong></td><td>Non-Banking Financial Company registered with the Reserve Bank of India</td></tr>
                         <tr><td><strong>RBI Registration No.:</strong></td><td>B.10.00143</td></tr>
-                        <tr><td><strong>CIN:</strong></td><td>U65923DL2022PTC396001</td></tr>
+                        <tr><td><strong>CIN:</strong></td><td>U67120RJ1995PTC009521</td></tr>
                         <tr><td><strong>Office:</strong></td><td>15K-5 Jyoti Nagar Housing Board Colony, Sahakar Marg, Jaipur, Rajasthan 302005</td></tr>
                         <tr><td><strong>Email:</strong></td><td><a href="mailto:customercare@waqtfinance.com">customercare@waqtfinance.com</a></td></tr>
                     </tbody>

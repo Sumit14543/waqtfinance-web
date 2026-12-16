@@ -635,7 +635,7 @@ $footer_desc = isset($footer_cta_desc) ? $footer_cta_desc : "Apply today and rec
     <div class="wf-footer-copyright-strip">
         <div class="wf-footer-copyright-container">
             <div>
-                &copy; 2026 WAQT Finance Pvt Ltd. All Rights Reserved. | CIN: U65923DL2022PTC396001 | NBFC Reg No: B.10.00143
+                &copy; 2026 WAQT Finance Pvt Ltd. All Rights Reserved. | CIN: U67120RJ1995PTC009521 | NBFC Reg No: B.10.00143
             </div>
             <div class="wf-copyright-links">
                 <a href="<?php echo $prefix; ?>sitemap.xml">Sitemap</a>

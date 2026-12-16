@@ -74,7 +74,7 @@ function waqt_seo_organization_schema(): array
             [
                 '@type' => 'PropertyValue',
                 'propertyID' => 'CIN',
-                'value' => 'U65923DL2022PTC396001',
+                'value' => 'U67120RJ1995PTC009521',
             ],
             [
                 '@type' => 'PropertyValue',
